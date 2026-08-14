@@ -1,0 +1,42 @@
+spring:
+
+  security:
+    oauth2:
+      client:
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8889/realms/e-learning
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: spring-boot-auth
+            client-secret: jbrrAxWnW0u02eg3GRkZpbssTYD3KeB5
+            scope:
+              - openid
+              - profile
+              - email
+
+  application:
+    name: gateway-bff
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: elearning-api
+              uri: http://localhost:9090
+              predicates:
+                - Path=/api/**
+
+              filters:
+                - TokenRelay=
+                - RewritePath=/api/(?<segment>.*), /${segment}
+
+            - id: elearning-app
+              uri: http://localhost:3000
+              predicates:
+                - Path=/**
+
+
+server:
+  port: 8887
