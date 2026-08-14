@@ -1,0 +1,325 @@
+#services:
+#  postgres-m1:
+#    image: postgres:18.4
+#    container_name: postgres-m1
+#    ports:
+#      - "9998:5432"
+#    environment:
+#      -POSTGRES_PASSWORD: kea1213
+#      -POSTGRES_USER: m1usr
+#    volumes:
+#      - "postgres-m1-vol:/var/lib/postgresql/18/docker"
+#      - "./ini-script:/docker-entrypoint-initdb.d"
+#    networks:
+#      - m1-net
+
+
+
+#networks:
+#  m1-net:
+#volumes:
+#  postgres-m1-vol:
+#services:
+#  postgres-m1:
+#    image: postgres:18.4
+#    container_name: postgres-m1
+#    ports:
+#      - "${POSTGRES_PORT}:5432"
+#    environment:
+#      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+#      POSTGRES_USER: ${POSTGRES_USER}
+#    volumes:
+#      - "postgres-m1-vol:/var/lib/postgresql/18/docker"
+#      - "./init-scripts:/docker-entrypoint-initdb.d"
+#    networks:
+#      - m1-net
+
+
+#networks:
+#  m1-net:
+#volumes:
+#  postgres-m1-vol:
+#  keycloak-m1-vol:
+#services:
+#  elearning-m1:
+#    image: elearning-m1:latest
+#    build:
+#      context: .
+#    container_name: elearning-m1
+#    ports:
+#      - "8888:8080"
+#    environment:
+#      - SPRING_DATASOURCE_URL=${POSTGRES_JDBC_URL}
+#
+#    networks:
+#      - m1-net
+#    depends_on:
+#      - postgres-m1
+#  keycloak-m1:
+#    image: quay.io/keycloak/keycloak:26.6.4
+#    container_name: keycloak-m1
+#    environment:
+#      # Database Configuration
+#      KC_DB: postgres
+#      KC_DB_URL: jdbc:postgresql://postgres-m1:5432/keycloak_db
+#      KC_DB_USERNAME: ${POSTGRES_USER}
+#      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+#
+#      # Admin User
+#      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+#      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+#
+#      # Production Settings
+#      KC_HOSTNAME: ${KC_HOSTNAME}
+#      KC_HOSTNAME_PORT: ${KC_HOSTNAME_PORT}
+#      KC_HOSTNAME_STRICT: false               # set to true if HTTPS
+#      KC_HOSTNAME_STRICT_HTTPS: false         # set to true if HTTPS
+#      KC_HOSTNAME_URL: ${KC_HOSTNAME_URL}
+#      KC_HOSTNAME_ADMIN_URL: ${KC_HOSTNAME_URL}
+#      KC_PROXY: edge
+#      KC_HTTP_ENABLED: true
+#      #KC_HTTPS_PORT: 443
+#      KC_PROXY_HEADERS: xforwarded
+#      KC_CACHE: ispn
+#      KC_LOG_LEVEL: INFO
+#      KC_METRICS_ENABLED: true
+#      KC_HEALTH_ENABLED: true
+#      JAVA_OPTS_APPEND: "-Xms512m -Xmx2048m"
+#    command: start               # use in production mode
+#    #command: start-dev                        # use in development mode
+#    ports:
+#      - "${KC_HOSTNAME_PORT}:8080"
+#    volumes:
+#      - keycloak-m1-vol:/opt/keycloak/data
+#      - ./keycloak/themes:/opt/keycloak/themes
+#      - ./keycloak/conf:/opt/keycloak/conf
+#    networks:
+#      - m1-net
+#    depends_on:
+#      - postgres-m1
+#    restart: unless-stopped
+#  postgres-m1:
+#    image: postgres:18.4
+#    container_name: postgres-m1
+#    ports:
+#      - "${POSTGRES_PORT}:5432"
+#    environment:
+#      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+#      POSTGRES_USER: ${POSTGRES_USER}
+#    volumes:
+#      - "postgres-m1-vol:/var/lib/postgresql/18/docker"
+#      - "./init-scripts:/docker-entrypoint-initdb.d"
+#    networks:
+#      - m1-net
+#    restart: unless-stopped
+#
+#
+#
+#
+
+
+
+#
+#
+#
+#
+#services:
+#
+#  keycloak-db:
+#    image: postgres:17
+#    container_name: keycloak-db
+#    environment:
+#      POSTGRES_DB: ${KEYCLOAK_DB_NAME}
+#      POSTGRES_USER: ${KEYCLOAK_DB_USER}
+#      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+#    ports:
+#      - "${KEYCLOAK_DB_PORT}:5432"
+#    volumes:
+#      - keycloak-db:/var/lib/postgresql/data
+#      - ./init-scripts:/docker-entrypoint-initdb.d
+#    restart: unless-stopped
+#
+#    networks:
+#      - elearning-network
+#
+#  keycloak:
+#    image: quay.io/keycloak/keycloak:26.1.0
+#    container_name: keycloak
+#    command: start-dev
+#
+#    environment:
+#      KC_DB: ${KC_DB}
+#      KC_DB_URL_HOST: ${KC_DB_HOST}
+#      KC_DB_URL_PORT: ${KC_DB_PORT}
+#      KC_DB_USERNAME: ${KEYCLOAK_DB_USER}
+#      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+#
+#      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME}
+#      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+#
+#    ports:
+#      - "${KEYCLOAK_PORT}:8080"
+#
+#    depends_on:
+#      - keycloak-db
+#
+#    restart: unless-stopped
+#
+#    networks:
+#      - elearning-network
+#
+#  app-db:
+#    image: postgres:17
+#    container_name: app-db
+#
+#    environment:
+#      POSTGRES_DB: ${APP_DB_NAME}
+#      POSTGRES_USER: ${APP_DB_USER}
+#      POSTGRES_PASSWORD: ${APP_DB_PASSWORD}
+#
+#    ports:
+#      - "${APP_DB_PORT}:5432"
+#
+#    volumes:
+#      - app-db:/var/lib/postgresql/data
+#
+#    restart: unless-stopped
+#
+#    networks:
+#      - elearning-network
+#
+#  elearning:
+#    image: elearning-istad:latest
+#    container_name: elearning-istad
+#    ports:
+#      - "8888:8080"
+#
+#    build:
+#      context: .
+#      dockerfile: Dockerfile
+#
+#    depends_on:
+#      - app-db
+#      - keycloak
+#
+#    networks:
+#      - elearning-network
+#
+#    environment:
+#      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+#      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+#      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+#
+#      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI}
+#
+#      KEYCLOAK_SERVER_URL: ${KEYCLOAK_SERVER_URL}
+#      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+#      KEYCLOAK_TARGET_REALM: ${KEYCLOAK_TARGET_REALM}
+#
+#      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
+#      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+#
+#      KEYCLOAK_USERNAME: ${KEYCLOAK_USERNAME}
+#      KEYCLOAK_PASSWORD: ${KEYCLOAK_PASSWORD}
+#
+#    restart: unless-stopped
+#
+#volumes:
+#  keycloak-db:
+#  app-db:
+#
+#networks:
+#  elearning-network:
+#    driver: bridge
+
+
+
+
+
+networks:
+  m1-net:
+volumes:
+  postgres-m1-vol:
+  keycloak-m1-vol:
+services:
+  elearning-m1:
+    image: elearning-m1:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: elearning-m1
+    ports:
+      - "8888:8080"
+    environment:
+      SPRING_DATASOURCE_URL: ${POSTGRES_JDBC_URL}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak-m1:8080/realms/e-learning/protocol/openid-connect/certs
+
+#    environment:
+#      - SPRING_DATASOURCE_URL= ${POSTGRES_JDBC_URL}
+#      - SPRING_SECURITY_OAUTH2_RESOURCE SERVER_JWT_JWKSETURI=http://localhost:8889/realms/e-learning/protocol/openid-connect/certs
+#      - SPRING_DATASOURCE_USERNAME= ${POSTGRES_USER}
+#      - SPRING_DATASOURCE_PASSWORD= ${POSTGRES_PASSWORD}
+    networks:
+      - m1-net
+    depends_on:
+      - postgres-m1
+
+  keycloak-m1:
+    image: quay.io/keycloak/keycloak:26.6.4
+    container_name: keycloak-m1
+    environment:
+      # Database Configuration
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres-m1:5432/keycloak_db
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+
+      # Admin User
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+
+      # Production Settings
+      KC_HOSTNAME: ${KC_HOSTNAME}
+      KC_HOSTNAME_PORT: ${KC_HOSTNAME_PORT}
+      KC_HOSTNAME_STRICT: false               # set to true if HTTPS
+      KC_HOSTNAME_STRICT_HTTPS: false         # set to true if HTTPS
+      KC_HOSTNAME_URL: ${KC_HOSTNAME_URL}
+      KC_HOSTNAME_ADMIN_URL: ${KC_HOSTNAME_URL}
+      KC_PROXY: edge
+      KC_HTTP_ENABLED: true
+      #KC_HTTPS_PORT: 443
+      KC_PROXY_HEADERS: xforwarded
+      KC_CACHE: ispn
+      KC_LOG_LEVEL: INFO
+      KC_METRICS_ENABLED: true
+      KC_HEALTH_ENABLED: true
+      JAVA_OPTS_APPEND: "-Xms512m -Xmx2048m"
+    command: start               # use in production mode
+    #command: start-dev                        # use in development mode
+    ports:
+      - "${KC_HOSTNAME_PORT}:8080"
+    volumes:
+      - keycloak-m1-vol:/opt/keycloak/data
+      - ./keycloak/themes:/opt/keycloak/themes
+      - ./keycloak/conf:/opt/keycloak/conf
+    networks:
+      - m1-net
+    depends_on:
+      - postgres-m1
+    restart: unless-stopped
+  postgres-m1:
+    image: postgres:18.4
+    container_name: postgres-m1
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+    volumes:
+      - "postgres-m1-vol:/var/lib/postgresql/18/docker"
+      - "./init-scripts:/docker-entrypoint-initdb.d"
+    networks:
+      - m1-net
+    restart: unless-stopped
